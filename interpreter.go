@@ -1,0 +1,58 @@
+package main
+
+import (
+	"time"
+)
+
+type Interpreter struct {
+	environment Environment
+	globals     Environment
+	loopDepth   int
+
+	hadError   bool
+	errorStack []error
+	echoExpr   bool
+}
+
+func NewInterpreter() Interpreter {
+	i := Interpreter{}
+	i.errorStack = make([]error, 0)
+	i.globals = NewEnvironment()
+
+	i.defineGlobals()
+
+	i.environment = i.globals
+
+	return i
+}
+
+func (i *Interpreter) defineGlobals() {
+	i.defineGlobal("time", NewNativeFunction("time", 0, func(i *Interpreter, a []any) any {
+		return float64(time.Now().UnixMilli() / 1000.0)
+	}))
+}
+
+func (i *Interpreter) defineGlobal(name string, data any) {
+	i.globals.variables[name] = data
+}
+
+func (i *Interpreter) Interpret(prog Program) []error {
+	for _, stmt := range prog.statements {
+		i.execute(stmt)
+
+		if i.hadError {
+			return i.errorStack
+		}
+	}
+
+	return nil
+}
+
+func (i *Interpreter) reportError(line int, format string, data ...any) {
+	i.error(NewLoxError(line, format, data...))
+}
+
+func (i *Interpreter) error(err error) {
+	i.hadError = true
+	i.errorStack = append(i.errorStack, err)
+}
