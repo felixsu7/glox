@@ -111,6 +111,14 @@ func (p *Parser) advance() Token {
 	return p.previous()
 }
 
+func (p *Parser) lookahead() Token {
+	if p.current+1 >= len(p.tokens) {
+		return NewToken(EOF, "", nil, -1)
+	}
+
+	return p.tokens[p.current+1]
+}
+
 func (p *Parser) isAtEnd() bool {
 	return p.peek().Type == EOF
 }

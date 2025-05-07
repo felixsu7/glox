@@ -111,6 +111,22 @@ Repl:
 			case "echoExpr":
 				l.runtimeOptions.echoExpr = !l.runtimeOptions.echoExpr
 				fmt.Printf("set to %t\n", l.runtimeOptions.echoExpr)
+			case "runFile":
+				if len(args) <= 1 {
+					fmt.Println("runs the given paths separated by space as lox source files.")
+
+					break
+				}
+				for _, path := range args[1:] {
+					if err := l.RunFile(path); err != nil {
+						fmt.Println(path+": ", err)
+
+						l.HadError = false
+						l.interpreter.hadError = false
+						l.interpreter.errorStack = make([]error, 0)
+
+					}
+				}
 			default:
 				fmt.Println("unknown repl command:", args[0])
 			}

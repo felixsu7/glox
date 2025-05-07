@@ -10,13 +10,19 @@ func (p *Parser) declaration() (Statement, error) {
 		return stmt, nil
 	}
 
-	if p.match(FUN) {
-		stmt, err := p.function("function")
-		if err != nil {
-			return nil, err
-		}
+	if p.check(FUN) && p.lookahead().Type != LEFT_PAREN {
+		_ = p.match(FUN)
 
-		return stmt, nil
+		if p.check(IDENTIFIER) {
+			stmt, err := p.function("function")
+			if err != nil {
+				return nil, err
+			}
+
+			return stmt, nil
+		} else {
+			return nil, p.error(p.peek(), "expected identifier after fun statement")
+		}
 	}
 
 	stmt, err := p.statement()
@@ -50,9 +56,9 @@ func (p *Parser) varDeclaration() (Statement, error) {
 }
 
 func (p *Parser) function(kind string) (Statement, error) {
-	name, err := p.expect(IDENTIFIER, "expected "+kind+" name")
-	if err != nil {
-		return nil, err
+	var name Token
+	if p.check(IDENTIFIER) {
+		name = p.advance()
 	}
 
 	if _, err := p.expect(LEFT_PAREN, "expected left paren after "+kind+" identifier"); err != nil {
@@ -62,7 +68,7 @@ func (p *Parser) function(kind string) (Statement, error) {
 	parameters := make([]Token, 0)
 
 	if !p.check(RIGHT_PAREN) {
-		param, err := p.expect(IDENTIFIER, "expected parameter name")
+		param, err := p.expect(IDENTIFIER, "expected parameter name(s) or right paren")
 		if err != nil {
 			return nil, err
 		}
@@ -70,7 +76,7 @@ func (p *Parser) function(kind string) (Statement, error) {
 		parameters = append(parameters, param)
 
 		for p.match(COMMA) {
-			param, err := p.expect(IDENTIFIER, "expected parameter name")
+			param, err := p.expect(IDENTIFIER, "expected parameter name(s) or right paren")
 			if err != nil {
 				return nil, err
 			}
@@ -87,7 +93,7 @@ func (p *Parser) function(kind string) (Statement, error) {
 		return nil, err
 	}
 
-	if _, err := p.expect(LEFT_BRACE, "expected left brace after "+kind+" declaration"); err != nil {
+	if _, err := p.expect(LEFT_BRACE, "expected left brace after "+kind+" signature"); err != nil {
 		return nil, err
 	}
 

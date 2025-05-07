@@ -324,5 +324,20 @@ func (p *Parser) primary() (Expression, error) {
 		return expr, nil
 	}
 
+	if p.check(FUN) {
+		if p.lookahead().Type == LEFT_PAREN {
+			_ = p.match(FUN)
+
+			stmt, err := p.function("anonymous function")
+			if err != nil {
+				return nil, err
+			}
+
+			return LiteralExpr{value: LoxFunction{declaration: stmt.(FunctionStmt)}}, nil
+		} else {
+			return nil, p.error(p.peek(), "expected left paren after function definition")
+		}
+	}
+
 	return nil, p.error(p.peek(), "expected expression")
 }

@@ -27,7 +27,11 @@ func (f LoxFunction) Arity() int {
 }
 
 func (f LoxFunction) String() string {
-	return fmt.Sprintf("<function %s>", f.declaration.name.Lexeme)
+	if f.declaration.name.Lexeme != "" {
+		return fmt.Sprintf("<function %s>", f.declaration.name.Lexeme)
+	}
+
+	return "<anonymous function>"
 }
 
 type NativeFunction struct {
