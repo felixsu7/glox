@@ -49,7 +49,16 @@ func (l *Lox) Run(source string, runtimeOptions RuntimeOptions) error {
 		return errors.Join(errs...)
 	}
 
-	//	fmt.Println(PrettyPrinter{}.Print(expr))
+	resolver := Resolver{
+		interpreter: &l.interpreter,
+		scopes:      NewStack[map[string]bool](),
+	}
+
+	resolver.resolveMany(program.statements)
+	if resolver.latestError != nil {
+		l.HadError = true
+		return resolver.latestError
+	}
 
 	errs = l.interpreter.Interpret(program)
 	if len(errs) != 0 {

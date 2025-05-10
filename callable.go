@@ -16,7 +16,7 @@ type LoxFunction struct {
 func (f LoxFunction) Call(i *Interpreter, args []any) any {
 	environment := NewEnvironmentWithEnclosing(f.closure)
 	for idx := range f.declaration.parameters {
-		environment.define(f.declaration.parameters[idx].Lexeme, args[idx])
+		environment.Define(f.declaration.parameters[idx].Lexeme, args[idx])
 	}
 
 	return i.executeBlock(f.declaration.body, environment)

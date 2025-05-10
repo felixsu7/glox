@@ -18,11 +18,11 @@ func NewEnvironmentWithEnclosing(enclosing Environment) Environment {
 	}
 }
 
-func (e *Environment) define(name string, value any) {
+func (e *Environment) Define(name string, value any) {
 	e.variables[name] = value
 }
 
-func (e *Environment) assign(name Token, value any) error {
+func (e *Environment) Assign(name Token, value any) error {
 	if _, exists := e.variables[name.Lexeme]; exists {
 		e.variables[name.Lexeme] = value
 
@@ -30,7 +30,7 @@ func (e *Environment) assign(name Token, value any) error {
 	}
 
 	if e.enclosing != nil {
-		if err := e.enclosing.assign(name, value); err != nil {
+		if err := e.enclosing.Assign(name, value); err != nil {
 			return err
 		}
 
@@ -40,22 +40,38 @@ func (e *Environment) assign(name Token, value any) error {
 	return NewLoxError(name.Line, "undefined variable: %q", name.Lexeme)
 }
 
-func (e *Environment) get(name Token) (any, error) {
+func (e *Environment) Get(name Token) (any, error) {
 	if value, exists := e.variables[name.Lexeme]; exists {
 		return value, nil
 	}
 
 	if e.enclosing != nil {
-		return e.enclosing.get(name)
+		return e.enclosing.Get(name)
 	}
 
 	return nil, NewLoxError(name.Line, "undefined variable: %q", name.Lexeme)
 }
 
-func (e *Environment) exists(name Token) bool {
+func (e *Environment) Exists(name Token) bool {
 	if _, exists := e.variables[name.Lexeme]; exists {
 		return true
 	}
 
 	return false
+}
+
+func (e *Environment) GetAt(distance int, name string) any {
+	return e.ancestor(distance).variables[name]
+}
+
+func (e *Environment) AssignAt(distance int, name Token, value any) error {
+	return e.ancestor(distance).Assign(name, value)
+}
+
+func (e *Environment) ancestor(distance int) *Environment {
+	env := e
+	for range distance {
+		env = env.enclosing
+	}
+	return env
 }

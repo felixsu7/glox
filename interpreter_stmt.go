@@ -49,7 +49,7 @@ func (i *Interpreter) VisitExpressionStmt(stmt ExpressionStmt) any {
 }
 
 func (i *Interpreter) VisitVarStmt(stmt VarStmt) any {
-	if i.environment.exists(stmt.name) {
+	if i.environment.Exists(stmt.name) {
 		i.reportError(stmt.name.Line, "%q has been already declared", stmt.name.Lexeme)
 
 		return nil
@@ -64,7 +64,7 @@ func (i *Interpreter) VisitVarStmt(stmt VarStmt) any {
 		fmt.Println(stringify(value))
 	}
 
-	i.environment.define(stmt.name.Lexeme, value)
+	i.environment.Define(stmt.name.Lexeme, value)
 
 	return nil
 }
@@ -116,7 +116,7 @@ func (i *Interpreter) VisitBreakStmt(stmt BreakStmt) any {
 
 func (i *Interpreter) VisitFunctionStmt(stmt FunctionStmt) any {
 	function := LoxFunction{declaration: stmt, closure: i.environment}
-	i.environment.define(stmt.name.Lexeme, function)
+	i.environment.Define(stmt.name.Lexeme, function)
 
 	return nil
 }

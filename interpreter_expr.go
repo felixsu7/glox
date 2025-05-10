@@ -164,14 +164,7 @@ func (i *Interpreter) VisitUnaryExpr(expr UnaryExpr) any {
 }
 
 func (i *Interpreter) VisitVariableExpr(expr VariableExpr) any {
-	value, err := i.environment.get(expr.name)
-	if err != nil {
-		i.error(err)
-
-		return nil
-	}
-
-	return value
+	return i.LookUpVariable(expr.name, expr)
 }
 
 func (i *Interpreter) VisitManyExpr(exprs ManyExpr) any {
@@ -194,7 +187,14 @@ func (i *Interpreter) VisitTernaryExpr(expr TernaryExpr) any {
 func (i *Interpreter) VisitAssignExpr(expr AssignExpr) any {
 	value := i.evaluate(expr.value)
 
-	err := i.environment.assign(expr.name, value)
+	distance, exists := i.locals[expr]
+	var err error
+	if exists {
+		err = i.environment.AssignAt(distance, expr.name, value)
+	} else {
+		err = i.globals.Assign(expr.name, value)
+	}
+
 	if err != nil {
 		i.error(err)
 

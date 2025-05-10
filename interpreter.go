@@ -7,6 +7,7 @@ import (
 type Interpreter struct {
 	environment Environment
 	globals     Environment
+	locals      map[Expression]int
 	loopDepth   int
 
 	hadError   bool
@@ -18,6 +19,7 @@ func NewInterpreter() Interpreter {
 	i := Interpreter{}
 	i.errorStack = make([]error, 0)
 	i.globals = NewEnvironment()
+	i.locals = make(map[Expression]int)
 
 	i.defineGlobals()
 
@@ -55,4 +57,21 @@ func (i *Interpreter) reportError(line int, format string, data ...any) {
 func (i *Interpreter) error(err error) {
 	i.hadError = true
 	i.errorStack = append(i.errorStack, err)
+}
+
+func (i *Interpreter) Resolve(expr Expression, depth int) {
+	i.locals[expr] = depth
+}
+
+func (i *Interpreter) LookUpVariable(name Token, expr Expression) any {
+	distance, ok := i.locals[expr]
+	if ok {
+		return i.environment.GetAt(distance, name.Lexeme)
+	}
+	value, err := i.globals.Get(name)
+	if err != nil {
+		i.error(err)
+		return nil
+	}
+	return value
 }

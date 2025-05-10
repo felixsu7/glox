@@ -96,3 +96,8 @@ func stringify(value any) string {
 
 	return fmt.Sprint(value)
 }
+
+func getZero[T any]() T {
+	var result T
+	return result
+}
