@@ -188,9 +188,11 @@ func (i *Interpreter) VisitAssignExpr(expr AssignExpr) any {
 	value := i.evaluate(expr.value)
 
 	distance, exists := i.locals[expr]
+
 	var err error
+
 	if exists {
-		err = i.environment.AssignAt(distance, expr.name, value)
+		i.environment.AssignAt(distance, expr.name, value)
 	} else {
 		err = i.globals.Assign(expr.name, value)
 	}

@@ -21,11 +21,13 @@ func (s *Stack[T]) Pop() T {
 
 	top := len(s.Items) - 1
 	item := s.Items[top]
+
 	if top == -1 {
 		s.Items = []T{}
 	} else {
 		s.Items = s.Items[:top]
 	}
+
 	return item
 }
 
@@ -33,6 +35,7 @@ func (s *Stack[T]) Peek() T {
 	if s.IsEmpty() {
 		return getZero[T]()
 	}
+
 	return s.Items[len(s.Items)-1]
 }
 

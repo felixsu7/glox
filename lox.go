@@ -55,8 +55,10 @@ func (l *Lox) Run(source string, runtimeOptions RuntimeOptions) error {
 	}
 
 	resolver.resolveMany(program.statements)
+
 	if resolver.latestError != nil {
 		l.HadError = true
+
 		return resolver.latestError
 	}
 

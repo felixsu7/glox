@@ -99,5 +99,6 @@ func stringify(value any) string {
 
 func getZero[T any]() T {
 	var result T
+
 	return result
 }

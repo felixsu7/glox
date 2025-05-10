@@ -64,8 +64,8 @@ func (e *Environment) GetAt(distance int, name string) any {
 	return e.ancestor(distance).variables[name]
 }
 
-func (e *Environment) AssignAt(distance int, name Token, value any) error {
-	return e.ancestor(distance).Assign(name, value)
+func (e *Environment) AssignAt(distance int, name Token, value any) {
+	e.ancestor(distance).variables[name.Lexeme] = value
 }
 
 func (e *Environment) ancestor(distance int) *Environment {
@@ -73,5 +73,6 @@ func (e *Environment) ancestor(distance int) *Environment {
 	for range distance {
 		env = env.enclosing
 	}
+
 	return env
 }

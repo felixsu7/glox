@@ -68,10 +68,13 @@ func (i *Interpreter) LookUpVariable(name Token, expr Expression) any {
 	if ok {
 		return i.environment.GetAt(distance, name.Lexeme)
 	}
+
 	value, err := i.globals.Get(name)
 	if err != nil {
 		i.error(err)
+
 		return nil
 	}
+
 	return value
 }
