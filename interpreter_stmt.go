@@ -33,13 +33,23 @@ func (i *Interpreter) executeBlock(statements []Statement, environment Environme
 }
 
 func (i *Interpreter) VisitPrintStmt(stmt PrintStmt) any {
-	fmt.Println(stringify(i.evaluate(stmt.expression)))
+	value := i.evaluate(stmt.expression)
+
+	if i.hadError {
+		return nil
+	}
+
+	fmt.Println(stringify(value))
 
 	return nil
 }
 
 func (i *Interpreter) VisitExpressionStmt(stmt ExpressionStmt) any {
 	value := i.evaluate(stmt.expression)
+
+	if i.hadError {
+		return nil
+	}
 
 	if i.echoExpr {
 		fmt.Println(stringify(value))
@@ -50,7 +60,7 @@ func (i *Interpreter) VisitExpressionStmt(stmt ExpressionStmt) any {
 
 func (i *Interpreter) VisitVarStmt(stmt VarStmt) any {
 	if i.environment.Exists(stmt.name) {
-		i.reportError(stmt.name.Line, "%q has been already declared", stmt.name.Lexeme)
+		i.reportError(stmt.name, "%q has been already declared", stmt.name.Lexeme)
 
 		return nil
 	}
@@ -58,6 +68,10 @@ func (i *Interpreter) VisitVarStmt(stmt VarStmt) any {
 	var value any
 	if stmt.initializer != nil {
 		value = i.evaluate(stmt.initializer)
+	}
+
+	if i.hadError {
+		return nil
 	}
 
 	if i.echoExpr {

@@ -50,8 +50,8 @@ func (i *Interpreter) Interpret(prog Program) []error {
 	return nil
 }
 
-func (i *Interpreter) reportError(line int, format string, data ...any) {
-	i.error(NewLoxError(line, format, data...))
+func (i *Interpreter) reportError(token Token, format string, data ...any) {
+	i.error(NewLoxError("interpreter", token, format, data...))
 }
 
 func (i *Interpreter) error(err error) {
@@ -77,4 +77,21 @@ func (i *Interpreter) LookUpVariable(name Token, expr Expression) any {
 	}
 
 	return value
+}
+
+func checkNumberOperands(operator Token, left, right any) error {
+	_, okLeft := left.(float64)
+	_, okRight := right.(float64)
+
+	if okLeft && okRight {
+		return nil
+	}
+
+	return NewLoxError(
+		"interpreter",
+		operator,
+		"both operands must be numbers: %s and %s",
+		stringify(left),
+		stringify(right),
+	)
 }

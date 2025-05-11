@@ -21,7 +21,7 @@ func (p *Parser) declaration() (Statement, error) {
 
 			return stmt, nil
 		} else {
-			return nil, p.error(p.peek(), "expected identifier after fun statement")
+			return nil, p.error(p.previous(), "expected identifier after fun statement")
 		}
 	}
 
@@ -57,6 +57,7 @@ func (p *Parser) varDeclaration() (Statement, error) {
 
 func (p *Parser) function(kind string) (Statement, error) {
 	var name Token
+
 	if p.check(IDENTIFIER) {
 		name = p.advance()
 	}

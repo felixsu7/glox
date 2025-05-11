@@ -43,7 +43,7 @@ func (i *Interpreter) VisitBinaryExpr(expr BinaryExpr) any {
 		return i.binaryStarOperation(expr, left, right)
 	case SLASH:
 		if floated, ok := right.(float64); ok && floated == 0.0 {
-			i.reportError(expr.operator.Line, "division by zero")
+			i.reportError(expr.operator, "division by zero")
 
 			break
 		}
@@ -64,7 +64,7 @@ func (i *Interpreter) VisitBinaryExpr(expr BinaryExpr) any {
 	case COMMA:
 		return right
 	default:
-		i.reportError(expr.operator.Line, "unknown operator: %q", expr.operator)
+		i.reportError(expr.operator, "unknown operator: %q", expr.operator)
 	}
 
 	return nil
@@ -102,7 +102,7 @@ func (i *Interpreter) binaryPlusOperation(expr BinaryExpr, left, right any) any 
 	}
 
 	i.reportError(
-		expr.operator.Line,
+		expr.operator,
 		"both operands must be either strings or numbers: '%v' and '%v'",
 		left,
 		right,
@@ -131,7 +131,7 @@ func (i *Interpreter) binaryStarOperation(expr BinaryExpr, left, right any) any 
 	}
 
 	i.reportError(
-		expr.operator.Line,
+		expr.operator,
 		"both operands must be either strings or numbers but not both being strings: '%v' and '%v'",
 		left,
 		right,
@@ -157,7 +157,7 @@ func (i *Interpreter) VisitUnaryExpr(expr UnaryExpr) any {
 	case BANG:
 		return !isTruthy(right)
 	default:
-		i.reportError(expr.operator.Line, "unknown operator: %q", expr.operator)
+		i.reportError(expr.operator, "unknown operator: %q", expr.operator)
 	}
 
 	return nil
@@ -227,7 +227,7 @@ func (i *Interpreter) VisitCallExpr(expr CallExpr) any {
 
 	function, ok := callee.(LoxCallable)
 	if !ok {
-		i.reportError(expr.paren.Line, "%v is not callable", callee)
+		i.reportError(expr.paren, "%v is not callable", callee)
 
 		return nil
 	}
@@ -240,7 +240,7 @@ func (i *Interpreter) VisitCallExpr(expr CallExpr) any {
 
 	if len(arguments) != function.Arity() {
 		i.reportError(
-			expr.paren.Line,
+			expr.paren,
 			"%s expected %d argument but got %d instead",
 			function.String(),
 			function.Arity(),

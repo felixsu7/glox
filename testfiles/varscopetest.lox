@@ -1,0 +1,11 @@
+var a = "outer";
+print a; // "outer"
+
+{
+  var a = a;
+  print a; // "outer"
+  a = "inner";
+  print a; // "inner"
+}
+
+print a; // "outer"

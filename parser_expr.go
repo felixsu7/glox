@@ -44,14 +44,9 @@ func (p *Parser) comma(parsingParams bool) (Expression, error) {
 		}
 
 		expr = BinaryExpr{
-			operator: Token{
-				Type:    COMMA,
-				Literal: nil,
-				Lexeme:  ",",
-				Line:    p.previous().Line,
-			},
-			left:  expr,
-			right: right,
+			operator: NewToken(COMMA, "", nil, p.previous().Line, p.previous().Column),
+			left:     expr,
+			right:    right,
 		}
 
 		return expr, nil
@@ -277,7 +272,7 @@ func (p *Parser) finishCall(expr Expression) (Expression, error) {
 
 			arguments = append(arguments, argument)
 			if len(arguments) > 100 {
-				return nil, p.error(p.peek(), "cannot have more than 100 arguments")
+				return nil, p.error(p.previous(), "can not have more than 100 arguments")
 			}
 		}
 	}
@@ -335,9 +330,9 @@ func (p *Parser) primary() (Expression, error) {
 
 			return LiteralExpr{value: LoxFunction{declaration: stmt.(FunctionStmt)}}, nil
 		} else {
-			return nil, p.error(p.peek(), "expected left paren after function definition")
+			return nil, p.error(p.previous(), "expected left paren after function definition")
 		}
 	}
 
-	return nil, p.error(p.peek(), "expected expression")
+	return nil, p.error(p.previous(), "expected expression")
 }

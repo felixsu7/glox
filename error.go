@@ -4,16 +4,20 @@ import "fmt"
 
 type LoxError struct {
 	Line    int
+	Column  int
+	Where   string
 	Message string
 }
 
-func NewLoxError(line int, format string, data ...any) LoxError {
+func NewLoxError(where string, token Token, format string, data ...any) LoxError {
 	return LoxError{
-		Line:    line,
+		Line:    token.Line,
+		Column:  token.Column,
+		Where:   where,
 		Message: fmt.Sprintf(format, data...),
 	}
 }
 
 func (e LoxError) Error() string {
-	return fmt.Sprintf("[line %d]: %s", e.Line, e.Message)
+	return fmt.Sprintf("[%s, line %d:%d]: %s", e.Where, e.Line, e.Column, e.Message)
 }

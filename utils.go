@@ -52,38 +52,13 @@ func isTruthy(object any) bool {
 	return true
 }
 
-/*
-	func checkNumberOperand(operator Token, operand any) error {
-		if _, ok := operand.(float64); ok {
-			return nil
-		}
-
-		return NewLoxError(operator.Line, "operand must be a number: %v", operand)
-	}
-*/
-func checkNumberOperands(operator Token, left, right any) error {
-	_, okLeft := left.(float64)
-	_, okRight := right.(float64)
-
-	if okLeft && okRight {
-		return nil
-	}
-
-	return NewLoxError(
-		operator.Line,
-		"both operands must be numbers: %s and %s",
-		stringify(left),
-		stringify(right),
-	)
-}
-
 func isOneOfThem[T comparable](choice T, choices ...T) bool {
 	return slices.Contains(choices, choice)
 }
 
 func stringify(value any) string {
 	if _, ok := value.(string); ok {
-		value = fmt.Sprintf("\"%s\"", value)
+		value = fmt.Sprint(value)
 	}
 
 	if floated, ok := value.(float64); ok {

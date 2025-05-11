@@ -37,7 +37,7 @@ func (e *Environment) Assign(name Token, value any) error {
 		return nil
 	}
 
-	return NewLoxError(name.Line, "undefined variable: %q", name.Lexeme)
+	return NewLoxError("interpreter/environment", name, "undefined variable: %q", name.Lexeme)
 }
 
 func (e *Environment) Get(name Token) (any, error) {
@@ -49,7 +49,7 @@ func (e *Environment) Get(name Token) (any, error) {
 		return e.enclosing.Get(name)
 	}
 
-	return nil, NewLoxError(name.Line, "undefined variable: %q", name.Lexeme)
+	return nil, NewLoxError("interpreter/environment", name, "undefined variable: %q", name.Lexeme)
 }
 
 func (e *Environment) Exists(name Token) bool {

@@ -10,8 +10,9 @@ import (
 )
 
 type RuntimeOptions struct {
-	echoExpr            bool
-	forgiveNoSemicolons bool
+	echoExpr             bool
+	forgiveNoSemicolons  bool
+	checkUnusedVariables bool
 }
 
 type Lox struct {
@@ -62,6 +63,26 @@ func (l *Lox) Run(source string, runtimeOptions RuntimeOptions) error {
 		return resolver.latestError
 	}
 
+	if runtimeOptions.checkUnusedVariables {
+		unused := resolver.CheckUnusedVariables()
+		if len(unused) != 0 {
+			errs := make([]error, 0)
+			for _, variable := range unused {
+				errs = append(
+					errs,
+					NewLoxError(
+						"warning/resolver",
+						variable,
+						"unused variable: %q",
+						variable.Lexeme,
+					),
+				)
+			}
+
+			fmt.Println(errors.Join(errs...))
+		}
+	}
+
 	errs = l.interpreter.Interpret(program)
 	if len(errs) != 0 {
 		l.HadError = true
@@ -73,6 +94,10 @@ func (l *Lox) Run(source string, runtimeOptions RuntimeOptions) error {
 }
 
 func (l *Lox) RunFile(path string) error {
+	l.runtimeOptions = RuntimeOptions{
+		checkUnusedVariables: true,
+	}
+
 	file, err := os.Open(path) //nolint:gosec
 	if err != nil {
 		return err
@@ -87,7 +112,7 @@ func (l *Lox) RunFile(path string) error {
 		return err
 	}
 
-	if err := l.Run(string(source), RuntimeOptions{}); err != nil {
+	if err := l.Run(string(source), l.runtimeOptions); err != nil {
 		return err
 	}
 
@@ -110,6 +135,8 @@ Repl:
 		if err != nil {
 			return err
 		}
+
+		input = strings.TrimSuffix(input, "\n")
 
 		if strings.HasPrefix(input, "@") {
 			args := strings.Split(input[1:len(input)-1], " ")

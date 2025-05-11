@@ -11,11 +11,18 @@ const (
 	FunctionYes  FunctionType = iota
 )
 
+type VariableTracking struct {
+	used  bool
+	token Token
+}
+
 type Resolver struct {
 	interpreter     *Interpreter
 	scopes          Stack[map[string]bool]
 	currentFunction FunctionType
 	latestError     error
+	variableTracker Stack[map[string]*VariableTracking]
+	unusedVariables []Token
 }
 
 func (r *Resolver) resolve(visitee any) {
@@ -40,12 +47,24 @@ func (r *Resolver) resolveMany(stmts []Statement) {
 	}
 }
 
+func (r *Resolver) CheckUnusedVariables() []Token {
+	return r.unusedVariables
+}
+
 func (r *Resolver) beginScope() {
 	r.scopes.Push(make(map[string]bool))
+	r.variableTracker.Push(make(map[string]*VariableTracking))
 }
 
 func (r *Resolver) endScope() {
 	r.scopes.Pop()
+
+	scope := r.variableTracker.Pop()
+	for _, track := range scope {
+		if !track.used {
+			r.unusedVariables = append(r.unusedVariables, track.token)
+		}
+	}
 }
 
 func (r *Resolver) declare(name Token) {
@@ -59,6 +78,11 @@ func (r *Resolver) declare(name Token) {
 	}
 
 	scope[name.Lexeme] = false
+	tracking := r.variableTracker.Peek()
+	tracking[name.Lexeme] = &VariableTracking{
+		used:  false,
+		token: name,
+	}
 }
 
 func (r *Resolver) define(name Token) {
@@ -68,10 +92,16 @@ func (r *Resolver) define(name Token) {
 
 	scope := r.scopes.Peek()
 	scope[name.Lexeme] = true
+	tracking := r.variableTracker.Peek()
+
+	tracking[name.Lexeme] = &VariableTracking{
+		used:  false,
+		token: name,
+	}
 }
 
-func (r *Resolver) error(line int, format string, data ...any) {
-	r.latestError = NewLoxError(line, format, data...)
+func (r *Resolver) error(token Token, format string, data ...any) {
+	r.latestError = NewLoxError("resolver", token, format, data...)
 }
 
 func (r *Resolver) resolveLocal(expr Expression, name Token) {
@@ -149,12 +179,29 @@ func (r *Resolver) VisitTernaryExpr(expr TernaryExpr) any {
 func (r *Resolver) VisitVariableExpr(expr VariableExpr) any {
 	value, exists := r.scopes.Peek()[expr.name.Lexeme]
 	if !r.scopes.IsEmpty() && exists && !value {
-		r.error(expr.name.Line, "can not read %s in its own initializer", expr.name.Lexeme)
+		// Find the variable in the outer scopes instead, if not found, throw an error.
+		for i := len(r.scopes.Items) - 1; i >= 0; i-- {
+			scope := r.scopes.Items[i]
+			if _, exists := scope[expr.name.Lexeme]; exists {
+				return nil
+			}
+		}
+
+		r.error(expr.name, "can not read %q in its own initializer", expr.name.Lexeme)
 
 		return nil
 	}
 
 	r.resolveLocal(expr, expr.name)
+
+	for i := len(r.scopes.Items) - 1; i >= 0; i-- {
+		scope := r.variableTracker.Items[i]
+		if _, exists := scope[expr.name.Lexeme]; exists {
+			scope[expr.name.Lexeme].used = true
+
+			return nil
+		}
+	}
 
 	return nil
 }
@@ -247,7 +294,7 @@ func (r *Resolver) VisitFunctionStmt(stmt FunctionStmt) any {
 
 func (r *Resolver) VisitReturnStmt(stmt ReturnStmt) any {
 	if r.currentFunction == FunctionNone {
-		r.error(stmt.keyword.Line, "can not return from top-level code")
+		r.error(stmt.keyword, "can not return from top-level code")
 
 		return nil
 	}

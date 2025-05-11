@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"slices"
 )
 
@@ -30,6 +29,8 @@ func (p *Parser) Parse() (Program, []error) {
 			errors = append(errors, err)
 
 			p.synchronize()
+
+			continue
 		}
 
 		statements = append(statements, statement)
@@ -39,12 +40,7 @@ func (p *Parser) Parse() (Program, []error) {
 }
 
 func (p *Parser) error(token Token, message string) error {
-	text := fmt.Sprintf("%q: %q", token, message)
-
-	return LoxError{
-		Line:    token.Line,
-		Message: text,
-	}
+	return NewLoxError("parser", token, "%q: %q", token, message)
 }
 
 func (p *Parser) synchronize() {
@@ -68,7 +64,7 @@ func (p *Parser) expect(tokenType TokenType, message string) (Token, error) {
 		return p.advance(), nil
 	}
 
-	return Token{}, p.error(p.peek(), message)
+	return Token{}, p.error(p.previous(), message)
 }
 
 func (p *Parser) match(tokenTypes ...TokenType) bool {
@@ -97,7 +93,7 @@ func (p *Parser) peek() Token {
 
 func (p *Parser) previous() Token {
 	if p.current <= 0 {
-		return NewToken(EOF, "", nil, -1)
+		return NewToken(EOF, "", nil, 0, 0)
 	}
 
 	return p.tokens[p.current-1]
@@ -113,7 +109,7 @@ func (p *Parser) advance() Token {
 
 func (p *Parser) lookahead() Token {
 	if p.current+1 >= len(p.tokens) {
-		return NewToken(EOF, "", nil, -1)
+		return NewToken(EOF, "", nil, 0, 0)
 	}
 
 	return p.tokens[p.current+1]

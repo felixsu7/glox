@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
 )
 
 type TokenType int
@@ -107,28 +106,19 @@ type Token struct {
 	Literal any
 	Line    int
 	Column  int
-	random  int
 }
 
 func (t TokenType) String() string {
 	return stringedTypes[t]
 }
 
-func NewToken(tokenType TokenType, lexeme string, literal any, line int) Token {
+func NewToken(tokenType TokenType, lexeme string, literal any, line, column int) Token {
 	return Token{
 		Type:    tokenType,
 		Lexeme:  lexeme,
 		Literal: literal,
 		Line:    line,
-		// The workaround to broken behavior on for loops.
-		// This makes the Interpreter.locals keys "un-collide" as the keys are interfaces (Expressions).
-		// Maybe Java, the book's language, does something different than Go when it comes to interfaces/objects as map keys.
-		// ./testfiles/forloopfixing_while.lox is perfectly fine without this while ./testfiles/forloopfixing.lox does not.
-		// The differences of these files are that in the while loop version, the statements are in different lines and thus result in different enough keys, the for loop version stuffs 3 expressions/statements in one line, resulting in one map entry incorrectly overridden.
-		// Using the Column field would be much better here, but i am lazy.
-
-		random: rand.Int(),
-		//	Column:  column,
+		Column:  column,
 	}
 }
 

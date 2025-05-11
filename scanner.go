@@ -10,6 +10,7 @@ type Scanner struct {
 	start    int
 	current  int
 	line     int
+	column   int
 	tokens   []Token
 	keywords map[string]TokenType
 }
@@ -17,7 +18,8 @@ type Scanner struct {
 func NewScanner(source string) Scanner {
 	s := Scanner{
 		source:   []rune(source),
-		line:     0,
+		line:     1,
+		column:   1,
 		tokens:   make([]Token, 0),
 		keywords: make(map[string]TokenType),
 	}
@@ -57,7 +59,7 @@ func (s *Scanner) Scan() ([]Token, []error) {
 		}
 	}
 
-	s.tokens = append(s.tokens, NewToken(EOF, "", nil, s.line))
+	s.tokens = append(s.tokens, NewToken(EOF, "", nil, s.line, s.column))
 
 	return s.tokens, errors
 }
@@ -144,6 +146,7 @@ func (s *Scanner) scanToken() error {
 		break
 	case '\n':
 		s.line++
+		s.column = 1
 	default:
 		if isDigit(c) {
 			if err := s.parseNumber(); err != nil {
@@ -211,6 +214,7 @@ func (s *Scanner) parseString() error {
 	for s.peek() != '"' && !s.IsAtEnd() {
 		if s.peek() == '\n' {
 			s.line++
+			s.column = 1
 		}
 
 		s.consume()
@@ -260,13 +264,14 @@ func (s *Scanner) peekNext() rune {
 
 func (s *Scanner) consume() rune {
 	s.current++
+	s.column++
 
 	return s.source[s.current-1]
 }
 
 func (s *Scanner) addToken(tokenType TokenType, literal any) {
 	text := string(s.source[s.start:s.current])
-	s.tokens = append(s.tokens, NewToken(tokenType, text, literal, s.line))
+	s.tokens = append(s.tokens, NewToken(tokenType, text, literal, s.line, s.column-1))
 }
 
 func (s *Scanner) IsAtEnd() bool {
@@ -275,7 +280,9 @@ func (s *Scanner) IsAtEnd() bool {
 
 func (s *Scanner) reportError(message string, data ...any) error {
 	return LoxError{
+		Where:   "scanner",
 		Message: fmt.Sprintf(message, data...),
 		Line:    s.line,
+		Column:  s.column,
 	}
 }
