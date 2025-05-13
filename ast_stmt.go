@@ -45,6 +45,11 @@ type ReturnStmt struct {
 	value   Expression
 }
 
+type ClassStmt struct {
+	name    Token
+	methods []FunctionStmt
+}
+
 type StmtVisitor interface {
 	VisitExpressionStmt(ExpressionStmt) any
 	VisitPrintStmt(PrintStmt) any
@@ -55,6 +60,7 @@ type StmtVisitor interface {
 	VisitBreakStmt(BreakStmt) any
 	VisitFunctionStmt(FunctionStmt) any
 	VisitReturnStmt(ReturnStmt) any
+	VisitClassStmt(ClassStmt) any
 }
 
 func (s ExpressionStmt) Accept(v StmtVisitor) any {
@@ -91,6 +97,10 @@ func (s FunctionStmt) Accept(v StmtVisitor) any {
 
 func (s ReturnStmt) Accept(v StmtVisitor) any {
 	return v.VisitReturnStmt(s)
+}
+
+func (s ClassStmt) Accept(v StmtVisitor) any {
+	return v.VisitClassStmt(s)
 }
 
 type Statement interface {

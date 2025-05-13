@@ -1,0 +1,8 @@
+class A {}
+print A;
+
+var b = A();
+print b;
+
+b.c = 1;
+print b.c;

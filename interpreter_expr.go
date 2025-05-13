@@ -227,7 +227,7 @@ func (i *Interpreter) VisitCallExpr(expr CallExpr) any {
 
 	function, ok := callee.(LoxCallable)
 	if !ok {
-		i.reportError(expr.paren, "%v is not callable", callee)
+		i.reportError(expr.paren, "%s is not callable", stringify(callee))
 
 		return nil
 	}
@@ -257,4 +257,30 @@ func (i *Interpreter) VisitCallExpr(expr CallExpr) any {
 	}
 
 	return returned
+}
+
+func (i *Interpreter) VisitGetExpr(expr GetExpr) any {
+	object := i.evaluate(expr.object)
+	if instance, ok := object.(LoxInstance); ok {
+		return instance.Get(i, expr.name)
+	}
+
+	i.reportError(expr.name, "only instances have properties")
+
+	return nil
+}
+
+func (i *Interpreter) VisitSetExpr(expr SetExpr) any {
+	object := i.evaluate(expr.object)
+
+	if instance, ok := object.(LoxInstance); ok {
+		value := i.evaluate(expr.value)
+		instance.Set(i, expr.name, value)
+
+		return value
+	}
+
+	i.reportError(expr.name, "only instances have fields")
+
+	return nil
 }

@@ -230,6 +230,19 @@ func (r *Resolver) VisitCallExpr(expr CallExpr) any {
 	return nil
 }
 
+func (r *Resolver) VisitGetExpr(expr GetExpr) any {
+	r.resolve(expr.object)
+
+	return nil
+}
+
+func (r *Resolver) VisitSetExpr(expr SetExpr) any {
+	r.resolve(expr.object)
+	r.resolve(expr.value)
+
+	return nil
+}
+
 func (r *Resolver) VisitExpressionStmt(stmt ExpressionStmt) any {
 	r.resolve(stmt.expression)
 
@@ -302,6 +315,13 @@ func (r *Resolver) VisitReturnStmt(stmt ReturnStmt) any {
 	if stmt.value != nil {
 		r.resolve(stmt.value)
 	}
+
+	return nil
+}
+
+func (r *Resolver) VisitClassStmt(stmt ClassStmt) any {
+	r.declare(stmt.name)
+	r.define(stmt.name)
 
 	return nil
 }

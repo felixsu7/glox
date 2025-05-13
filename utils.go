@@ -57,8 +57,8 @@ func isOneOfThem[T comparable](choice T, choices ...T) bool {
 }
 
 func stringify(value any) string {
-	if _, ok := value.(string); ok {
-		value = fmt.Sprint(value)
+	if stringed, ok := value.(string); ok {
+		return stringed
 	}
 
 	if floated, ok := value.(float64); ok {
@@ -69,7 +69,15 @@ func stringify(value any) string {
 		return fmt.Sprintf("%f", floated)
 	}
 
-	return fmt.Sprint(value)
+	if stringable, ok := value.(LoxClass); ok {
+		return stringable.String()
+	}
+
+	if stringable, ok := value.(LoxInstance); ok {
+		return stringable.String()
+	}
+
+	return "<unrepresentable>"
 }
 
 func getZero[T any]() T {

@@ -73,6 +73,8 @@ func (p *Parser) assignment() (Expression, error) {
 			name := varExpr.name
 
 			return AssignExpr{name: name, value: value}, nil
+		} else if get, ok := expr.(GetExpr); ok {
+			return SetExpr{get.name, get.object, value}, nil
 		}
 
 		return nil, p.error(equals, "invalid assignment target")
@@ -245,6 +247,13 @@ func (p *Parser) call() (Expression, error) {
 			if err != nil {
 				return nil, err
 			}
+		} else if p.match(DOT) {
+			name, err := p.expect(IDENTIFIER, "expected identifier after dot")
+			if err != nil {
+				return nil, err
+			}
+
+			expr = GetExpr{expr, name}
 		} else {
 			break
 		}

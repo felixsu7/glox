@@ -25,6 +25,15 @@ func (p *Parser) declaration() (Statement, error) {
 		}
 	}
 
+	if p.match(CLASS) {
+		stmt, err := p.classDeclaration()
+		if err != nil {
+			return nil, err
+		}
+
+		return stmt, nil
+	}
+
 	stmt, err := p.statement()
 	if err != nil {
 		return nil, err
@@ -104,6 +113,34 @@ func (p *Parser) function(kind string) (Statement, error) {
 	}
 
 	return FunctionStmt{name: name, parameters: parameters, body: body}, nil
+}
+
+func (p *Parser) classDeclaration() (Statement, error) {
+	name, err := p.expect(IDENTIFIER, "expected identifier after class keyword")
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := p.expect(LEFT_BRACE, "expected left brace after identifier"); err != nil {
+		return nil, err
+	}
+
+	methods := make([]FunctionStmt, 0)
+
+	for !p.check(RIGHT_BRACE) && p.isAtEnd() {
+		fn, err := p.function("method")
+		if err != nil {
+			return nil, err
+		}
+
+		methods = append(methods, fn.(FunctionStmt))
+	}
+
+	if _, err := p.expect(RIGHT_BRACE, "expected right brace after class declaration"); err != nil {
+		return nil, err
+	}
+
+	return ClassStmt{name: name, methods: methods}, nil
 }
 
 func (p *Parser) statement() (Statement, error) {

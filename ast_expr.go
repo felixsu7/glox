@@ -50,6 +50,17 @@ type CallExpr struct {
 	arguments []Expression
 }
 
+type GetExpr struct {
+	object Expression
+	name   Token
+}
+
+type SetExpr struct {
+	name   Token
+	object Expression
+	value  Expression
+}
+
 type ExprVisitor interface {
 	VisitLiteralExpr(LiteralExpr) any
 	VisitUnaryExpr(UnaryExpr) any
@@ -61,6 +72,8 @@ type ExprVisitor interface {
 	VisitAssignExpr(AssignExpr) any
 	VisitLogicalExpr(LogicalExpr) any
 	VisitCallExpr(CallExpr) any
+	VisitGetExpr(GetExpr) any
+	VisitSetExpr(SetExpr) any
 }
 
 func (e LiteralExpr) Accept(v ExprVisitor) any {
@@ -101,6 +114,14 @@ func (e LogicalExpr) Accept(v ExprVisitor) any {
 
 func (e CallExpr) Accept(v ExprVisitor) any {
 	return v.VisitCallExpr(e)
+}
+
+func (e GetExpr) Accept(v ExprVisitor) any {
+	return v.VisitGetExpr(e)
+}
+
+func (e SetExpr) Accept(v ExprVisitor) any {
+	return v.VisitSetExpr(e)
 }
 
 type Expression interface {

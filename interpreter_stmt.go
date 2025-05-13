@@ -142,3 +142,16 @@ func (i *Interpreter) VisitReturnStmt(stmt ReturnStmt) any {
 
 	return WrappedReturn{value: nil}
 }
+
+func (i *Interpreter) VisitClassStmt(stmt ClassStmt) any {
+	i.environment.Define(stmt.name.Lexeme, nil)
+
+	class := LoxClass{name: stmt.name}
+	if err := i.environment.Assign(stmt.name, class); err != nil {
+		i.error(err)
+
+		return nil
+	}
+
+	return nil
+}
